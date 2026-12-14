@@ -127,7 +127,10 @@
     }
   }
 
-  &--large {
+  // Double class name to raise specificity, so that the width won't be
+  // overridden by the default style of button in base library 3.x
+  // (wx-button:not([size=mini]) { width: 184px; })
+  &.van-button--large {
     width: 100%;
     height: var(--button-large-height, @button-large-height);
   }
@@ -156,7 +159,7 @@
     }
   }
 
-  &--block {
+  &.van-button--block {
     display: flex;
     width: 100%;
   }

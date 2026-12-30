@@ -314,17 +314,18 @@ VantComponent({
           const compareToStart = compareDay(date, startDay);
 
           if (compareToStart === 1) {
-            const { days } = this.selectComponent('.month').data;
-            days.some((day: Day, index) => {
-              const isDisabled =
-                day.type === 'disabled' &&
-                getTime(startDay) < getTime(day.date) &&
-                getTime(day.date) < getTime(date);
-              if (isDisabled) {
-                ({ date } = days[index - 1]);
-              }
-              return isDisabled;
-            });
+            this.selectAllComponents('.month').some((month) =>
+              month.data.days.some((day: Day) => {
+                const isDisabled =
+                  day.type === 'disabled' &&
+                  getTime(startDay) < getTime(day.date) &&
+                  getTime(day.date) < getTime(date);
+                if (isDisabled) {
+                  date = getPrevDay(day.date);
+                }
+                return isDisabled;
+              })
+            );
             this.select([startDay, date], true);
           } else if (compareToStart === -1) {
             this.select([date, null]);

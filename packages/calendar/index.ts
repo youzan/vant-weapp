@@ -304,13 +304,13 @@ VantComponent({
       }
 
       let { date } = event.detail;
-      const { type, currentDate, allowSameDay } = this.data;
+      const { type, currentDate, allowSameDay, minDate } = this.data;
 
       if (type === 'range') {
         // @ts-ignore
         const [startDay, endDay] = currentDate;
 
-        if (startDay && !endDay) {
+        if (startDay && !endDay && compareDay(startDay, minDate) >= 0) {
           const compareToStart = compareDay(date, startDay);
 
           if (compareToStart === 1) {

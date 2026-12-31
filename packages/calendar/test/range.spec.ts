@@ -67,6 +67,21 @@ function createCalendar(disabled: number[][]) {
 }
 
 describe('calendar range with disabled dates', () => {
+  const originalWx = Object.getOwnPropertyDescriptor(global, 'wx');
+  beforeAll(() => {
+    Object.defineProperty(global, 'wx', {
+      configurable: true,
+      value: { nextTick: (callback: () => void) => callback() }
+    });
+  });
+  afterAll(() => {
+    if (originalWx) {
+      Object.defineProperty(global, 'wx', originalWx);
+    } else {
+      Reflect.deleteProperty(global, 'wx');
+    }
+  });
+
   test.each([
     {
       name: 'stops before a disabled date in the first month',
@@ -142,9 +157,12 @@ describe('calendar range with disabled dates', () => {
       timestamp(start[0], start[1]),
       timestamp(expected[0], expected[1])
     ]);
-    expect(calendar.$emit).toHaveBeenLastCalledWith('select', [
+    const range = [
       new Date(timestamp(start[0], start[1])),
       new Date(timestamp(expected[0], expected[1]))
-    ]);
+    ];
+    expect(calendar.$emit).toHaveBeenLastCalledWith('select', range);
+    calendar.onConfirm();
+    expect(calendar.$emit).toHaveBeenLastCalledWith('confirm', range);
   });
 });

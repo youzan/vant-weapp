@@ -24,7 +24,7 @@ const initialMaxDate = (() => {
   return new Date(
     now.getFullYear(),
     now.getMonth() + 6,
-    now.getDate()
+    now.getDate(),
   ).getTime();
 })();
 
@@ -181,18 +181,30 @@ VantComponent({
         this.contentObserver.disconnect();
       }
 
+      // A tall month can cross the top without its visible ratio changing.
+      const visibleMonths = new Set<number>();
       const contentObserver = this.createIntersectionObserver({
-        thresholds: [0, 0.1, 0.9, 1],
+        // Distinguish touching the edge from having a visible area.
+        thresholds: [0, Number.EPSILON],
         observeAll: true,
       });
 
       this.contentObserver = contentObserver;
 
       contentObserver.relativeTo('.van-calendar__body');
-      contentObserver.observe('.month', (res) => {
-        if (res.boundingClientRect.top <= res.relativeRect.top) {
-          // @ts-ignore
-          this.setData({ subtitle: formatMonthTitle(res.dataset.date) });
+      contentObserver.observe('.month', ({ dataset, intersectionRatio }) => {
+        if (intersectionRatio > 0) {
+          visibleMonths.add(dataset.date);
+        } else {
+          visibleMonths.delete(dataset.date);
+        }
+
+        if (visibleMonths.size) {
+          const first = Math.min(...Array.from(visibleMonths));
+          const subtitle = formatMonthTitle(new Date(first));
+          if (subtitle !== this.data.subtitle) {
+            this.setData({ subtitle });
+          }
         }
       });
     },
@@ -200,7 +212,7 @@ VantComponent({
     limitDateRange(
       date: number,
       minDate: number | null = null,
-      maxDate: number | null = null
+      maxDate: number | null = null,
     ) {
       minDate = minDate || (this.data.minDate as number);
       maxDate = maxDate || (this.data.maxDate as number);
@@ -231,13 +243,13 @@ VantComponent({
         const start = this.limitDateRange(
           startDate,
           minDate,
-          allowSameDay ? startDate : getPrevDay(new Date(maxDate)).getTime()
+          allowSameDay ? startDate : getPrevDay(new Date(maxDate)).getTime(),
         );
 
         const date = getTime(endDay || now);
         const end = this.limitDateRange(
           date,
-          allowSameDay ? date : getNextDay(new Date(minDate)).getTime()
+          allowSameDay ? date : getNextDay(new Date(minDate)).getTime(),
         );
 
         return [start, end];
